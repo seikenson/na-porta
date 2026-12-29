@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEIKENSON - Na Porta | CD Virtual</title>
+  <style>
+    :root {
+      --bg-color: #0b0a09;
+      --card-bg: #161311;
+      --accent: #e86f1c;
+      --accent-glow: rgba(232, 111, 28, 0.45);
+      --text-main: #f5efe6;
+      --text-muted: #b5a798;
+      --border-color: #3a2a1e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f1610 0%, var(--bg-color) 65%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .band-name {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 10%, #e86f1c 85%, #9e3508 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 18px var(--accent-glow));
+    }
+
+    h1 {
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+      color: #fff;
+    }
+
+    .subtitle {
+      color: var(--accent);
+      font-style: italic;
+      margin-top: 0.4rem;
+      font-size: 1rem;
+    }
+
+    .intro-box {
+      max-width: 720px;
+      background: rgba(22, 19, 17, 0.85);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.4rem 1.8rem;
+      margin: 1rem auto 2.2rem;
+      text-align: center;
+      line-height: 1.65;
+      color: #e6dcd0;
+      font-style: italic;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .intro-box p + p {
+      margin-top: 0.8rem;
+    }
+
+    /* Estuche CD Interactivo */
+    .cd-stage {
+      perspective: 1200px;
+      margin-bottom: 1.4rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .cd-case {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      cursor: pointer;
+      transition: transform 0.6s ease;
+    }
+
+    .cd-case.open {
+      transform: translateX(-55px);
+    }
+
+    .cd-disc-wrapper {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 260px;
+      height: 260px;
+      z-index: 1;
+      transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .cd-case.open .cd-disc-wrapper {
+      transform: translateX(135px);
+    }
+
+    .cd-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle, #2a211b 0%, #111 70%);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), 0 0 12px var(--accent-glow);
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .cd-disc img {
+      width: 108%;
+      height: 108%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .cd-cover {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: #1a1512;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.85), 0 0 20px var(--accent-glow);
+      z-index: 2;
+      transform-origin: left center;
+      transition: transform 0.7s ease;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .cd-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cd-case.open .cd-cover {
+      transform: rotateY(-32deg);
+    }
+
+    .controls-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.45rem 1rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.25s ease;
+    }
+
+    .btn-outline:hover {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    /* Reproductor y Tracklist */
+    .player-container {
+      width: 100%;
+      max-width: 620px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75);
+    }
+
+    .now-playing {
+      text-align: center;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-size: 1.05rem;
+    }
+
+    .audio-status {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #ff8c66;
+      margin-bottom: 0.8rem;
+      min-height: 1.2em;
+      line-height: 1.4;
+    }
+
+    .player-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-control {
+      background: #231c18;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-control.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-control:hover {
+      filter: brightness(1.15);
+    }
+
+    audio {
+      width: 100%;
+      margin-bottom: 1.2rem;
+      border-radius: 8px;
+      height: 38px;
+    }
+
+    .tracklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .track-item:hover {
+      background: rgba(232, 111, 28, 0.12);
+      border-color: rgba(232, 111, 28, 0.35);
+    }
+
+    .track-item.active {
+      background: rgba(232, 111, 28, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .track-badge {
+      font-size: 0.75rem;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+    }
+
+    .local-helper {
+      margin-top: 1.2rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border-color);
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .local-helper label {
+      display: inline-block;
+      margin-top: 0.5rem;
+      background: #231c18;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .local-helper label:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #localFilesInput {
+      display: none;
+    }
+
+    /* Modal Contraportada */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 100;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 540px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-content img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 520px) {
+      .cd-case.open {
+        transform: translateX(-35px);
+      }
+      .cd-case.open .cd-disc-wrapper {
+        transform: translateX(85px);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="band-name">SEIKENSON</div>
+    <h1>Na Porta</h1>
+    <p class="subtitle">Rock con raíces galegas, alma atlántica</p>
+  </header>
+
+  <section class="intro-box">
+    <p>«Na porta é o limiar onde a vida, o amor e a memoria agardan a ser cruzados. Este terceiro traballo de Seikenson abre de par en par as emocións máis fondas: dende a esperanza silenciosa de quen agarda unha mirada ao outro lado do marco en "Na porta", ata a dor crua e respectuosa diante dunha casa baleira onde custa volver entrar tras a perda dun amigo en "No puedo entrar".</p>
+    <p>Un disco onde caben os brindes polos corenta e cinco anos de camiño compartido en "45", a épica das Torres de Oeste ardendo na defensa do río en "Lume no Ulla" e o heroísmo eterno das mulleres de Sálvora na noite do naufraxio do "Santa Isabel". Nove cancións feitas coa mesma forza atlántica, pedra mollada e sentimento que nos define.»</p>
+  </section>
+
+  <div class="cd-stage">
+    <div class="cd-case" id="cdCase" title="Toca o estoxo para abrir ou pechar o CD">
+      <div class="cd-disc-wrapper">
+        <div class="cd-disc" id="cdDisc">
+          <img id="discImg" src="etiqueta.jpg" alt="Etiqueta CD Na Porta">
+        </div>
+      </div>
+      <div class="cd-cover">
+        <img id="coverImg" src="portada.jpg" alt="Portada Na Porta">
+      </div>
+    </div>
+  </div>
+
+  <div class="controls-hint">
+    <span>Toca o estoxo para abrir o CD</span>
+    <button class="btn-outline" id="openBackBtn">Ver contraportada completa</button>
+  </div>
+
+  <main class="player-container">
+    <div class="now-playing" id="nowPlaying">Selecciona unha canción</div>
+    <div class="audio-status" id="audioStatus"></div>
+
+    <div class="player-buttons">
+      <button class="btn-control" id="prevBtn">⏮ Anterior</button>
+      <button class="btn-control primary" id="playPauseBtn">▶ Reproducir</button>
+      <button class="btn-control" id="nextBtn">Seguinte ⏭</button>
+    </div>
+
+    <audio id="audioPlayer" controls preload="metadata"></audio>
+
+    <ul class="tracklist" id="tracklist"></ul>
+
+    <div class="local-helper">
+      <div>¿Estalo probando en local no ordenador cos teus propios nomes de MP3?</div>
+      <label for="localFilesInput">📂 Cargar os meus MP3 do cartafol</label>
+      <input type="file" id="localFilesInput" accept="audio/*" multiple>
+    </div>
+  </main>
+
+  <!-- Modal Contraportada -->
+  <div class="modal" id="backModal">
+    <div class="modal-content">
+      <img id="backImg" src="contraportada.jpg" alt="Contraportada Na Porta">
+      <button class="btn-outline" id="closeBackBtn">Pechar contraportada</button>
+    </div>
+  </div>
+
+  <script>
+    const tracks = [
+      { title: "01. Na porta", candidates: ["01. Na porta.mp3", "1. Na porta.mp3", "01-na-porta.mp3", "Na porta.mp3", "1.mp3", "01.mp3"] },
+      { title: "02. Foliada de olas", candidates: ["02. Foliada de olas.mp3", "2. Foliada de olas.mp3", "02-foliada-de-olas.mp3", "Foliada de olas.mp3", "2.mp3", "02.mp3"] },
+      { title: "03. A Torre do carallo", candidates: ["03. A Torre do carallo.mp3", "3. A Torre do carallo.mp3", "03-a-torre-do-carallo.mp3", "A Torre do carallo.mp3", "3.mp3", "03.mp3"] },
+      { title: "04. 45 (Castellano)", candidates: ["04. 45 (Castellano).mp3", "4. 45 (Castellano).mp3", "04. 45(Castellano).mp3", "4. 45(Castellano).mp3", "04-45-castellano.mp3", "45.mp3", "4.mp3", "04.mp3"] },
+      { title: "05. Lume no Ulla (Celta)", candidates: ["05. Lume no Ulla (Celta).mp3", "5. Lume no Ulla (Celta).mp3", "05. Lume no Ulla(Celta).mp3", "5. Lume no Ulla(Celta).mp3", "05-lume-no-ulla-celta.mp3", "5.mp3", "05.mp3"] },
+      { title: "06. No puedo entrar", candidates: ["06. No puedo entrar.mp3", "6. No puedo entrar.mp3", "06-no-puedo-entrar.mp3", "No puedo entrar.mp3", "6.mp3", "06.mp3"] },
+      { title: "07. Oes José!!", candidates: ["07. Oes José!!.mp3", "7. Oes José!!.mp3", "07-oes-jose.mp3", "Oes José!!.mp3", "7.mp3", "07.mp3"] },
+      { title: "08. Santa Isabel", candidates: ["08. Santa Isabel.mp3", "8. Santa Isabel.mp3", "08-santa-isabel.mp3", "Santa Isabel.mp3", "8.mp3", "08.mp3"] },
+      { title: "Bonus Track: Lume no Ulla (Rock)", candidates: ["09. Lume no Ulla (Rock).mp3", "Bonus Track. Lume no Ulla (Rock).mp3", "Bonus Track. Lume no Ulla(Rock).mp3", "09-lume-no-ulla-rock.mp3", "9.mp3", "09.mp3"], bonus: true }
+    ];
+
+    let currentTrack = 0;
+    let candidateIndex = 0;
+    let isSpinning = false;
+    let discAngle = 0;
+    let lastTimestamp = null;
+
+    const audio = document.getElementById('audioPlayer');
+    const tracklistEl = document.getElementById('tracklist');
+    const nowPlayingEl = document.getElementById('nowPlaying');
+    const audioStatusEl = document.getElementById('audioStatus');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const cdCase = document.getElementById('cdCase');
+    const cdDisc = document.getElementById('cdDisc');
+    const backModal = document.getElementById('backModal');
+    const openBackBtn = document.getElementById('openBackBtn');
+    const closeBackBtn = document.getElementById('closeBackBtn');
+    const localFilesInput = document.getElementById('localFilesInput');
+
+    function animateDisc(timestamp) {
+      if (isSpinning) {
+        if (lastTimestamp !== null) {
+          const delta = timestamp - lastTimestamp;
+          discAngle = (discAngle + delta * 0.045) % 360;
+          cdDisc.style.transform = `rotate(${discAngle}deg)`;
+        }
+        lastTimestamp = timestamp;
+      } else {
+        lastTimestamp = null;
+      }
+      requestAnimationFrame(animateDisc);
+    }
+    requestAnimationFrame(animateDisc);
+
+    function startSpinning() {
+      isSpinning = true;
+    }
+
+    function stopSpinning() {
+      isSpinning = false;
+    }
+
+    function setupImageFallback(imgId, baseName) {
+      const img = document.getElementById(imgId);
+      const extensions = ['.jpg', '.png', '.jpeg', '.webp'];
+      let idx = 0;
+      img.onerror = function() {
+        idx++;
+        if (idx < extensions.length) {
+          img.src = baseName + extensions[idx];
+        }
+      };
+    }
+
+    setupImageFallback('coverImg', 'portada');
+    setupImageFallback('discImg', 'etiqueta');
+    setupImageFallback('backImg', 'contraportada');
+
+    function renderTracklist() {
+      tracklistEl.innerHTML = '';
+      tracks.forEach((track, index) => {
+        const li = document.createElement('li');
+        li.className = 'track-item';
+        li.innerHTML = `<span>${track.title}</span> ${track.bonus ? '<span class="track-badge">BONUS</span>' : ''}`;
+        li.addEventListener('click', () => loadTrack(index, true));
+        tracklistEl.appendChild(li);
+      });
+    }
+
+    function tryCurrentCandidate(autoplay) {
+      const track = tracks[currentTrack];
+      if (track.blobUrl) {
+        audio.src = track.blobUrl;
+      } else {
+        audio.src = encodeURI(track.candidates[candidateIndex]);
+      }
+
+      if (autoplay) {
+        cdCase.classList.add('open');
+        startSpinning();
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {});
+        }
+      }
+    }
+
+    function loadTrack(index, autoplay = false) {
+      currentTrack = index;
+      candidateIndex = 0;
+      const track = tracks[currentTrack];
+      audioStatusEl.textContent = '';
+      nowPlayingEl.textContent = track.title;
+
+      document.querySelectorAll('.track-item').forEach((item, idx) => {
+        item.classList.toggle('active', idx === currentTrack);
+      });
+
+      tryCurrentCandidate(autoplay);
+    }
+
+    playPauseBtn.addEventListener('click', () => {
+      if (!audio.src) {
+        loadTrack(0, true);
+        return;
+      }
+      if (audio.paused) {
+        cdCase.classList.add('open');
+        startSpinning();
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      const prev = (currentTrack - 1 + tracks.length) % tracks.length;
+      loadTrack(prev, true);
+    });
+
+    nextBtn.addEventListener('click', () => {
+      const next = (currentTrack + 1) % tracks.length;
+      loadTrack(next, true);
+    });
+
+    audio.addEventListener('play', () => {
+      playPauseBtn.textContent = '⏸ Pausar';
+      cdCase.classList.add('open');
+      startSpinning();
+      audioStatusEl.textContent = '';
+    });
+
+    audio.addEventListener('pause', () => {
+      playPauseBtn.textContent = '▶ Reproducir';
+      stopSpinning();
+    });
+
+    audio.addEventListener('ended', () => {
+      const next = (currentTrack + 1) % tracks.length;
+      loadTrack(next, true);
+    });
+
+    audio.addEventListener('error', () => {
+      const track = tracks[currentTrack];
+      if (!track.blobUrl && candidateIndex + 1 < track.candidates.length) {
+        candidateIndex++;
+        tryCurrentCandidate(true);
+        return;
+      }
+      stopSpinning();
+      playPauseBtn.textContent = '▶ Reproducir';
+      audioStatusEl.innerHTML = `Non se atopou o MP3 no cartafol (buscouse <b>${track.candidates[0]}</b>).<br>Se os teus ficheiros teñen outro nome, usa o botón inferior para seleccionalos.`;
+    });
+
+    localFilesInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      if (!files.length) return;
+
+      files.forEach((file, idx) => {
+        if (idx < tracks.length) {
+          tracks[idx].blobUrl = URL.createObjectURL(file);
+        }
+      });
+
+      audioStatusEl.style.color = '#8ce99a';
+      audioStatusEl.textContent = `Cargadas ${Math.min(files.length, tracks.length)} cancións do teu cartafol.`;
+      loadTrack(0, true);
+    });
+
+    cdCase.addEventListener('click', () => {
+      cdCase.classList.toggle('open');
+      if (cdCase.classList.contains('open')) {
+        startSpinning();
+      } else if (audio.paused) {
+        stopSpinning();
+      }
+    });
+
+    openBackBtn.addEventListener('click', () => backModal.classList.add('show'));
+    closeBackBtn.addEventListener('click', () => backModal.classList.remove('show'));
+    backModal.addEventListener('click', (e) => {
+      if (e.target === backModal) backModal.classList.remove('show');
+    });
+
+    renderTracklist();
+  </script>
+</body>
+</html>
